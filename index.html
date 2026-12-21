@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طوبة ورقة مقص</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2b2a6b;--ink:#fff8ec;--a:#ffcf3f;--b:#ff6f91}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 18px Tajawal,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px;text-align:center}
+main{width:100%;max-width:420px;display:grid;gap:16px}
+h1{font:400 44px Lalezar,sans-serif}
+button,input{font:800 20px Tajawal,sans-serif;border:0;border-radius:14px;padding:14px;width:100%}
+button{background:var(--a);color:#2b2a6b;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+input{text-align:center;letter-spacing:4px}
+.row{display:flex;gap:10px}
+.pick{font-size:52px;background:var(--ink)}
+.pick.on{background:var(--b);opacity:1}
+.hands{display:flex;justify-content:space-around;font-size:80px}
+.hands small{display:block;font-size:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>طوبة ورقة مقص</h1>
+<section id="lobby">
+  <main>
+  <button id="create">اعمل أوضة</button>
+  <input id="code" maxlength="4" placeholder="كود الأوضة" aria-label="كود الأوضة">
+  <button id="join">ادخل الأوضة</button>
+  </main>
+</section>
+<p id="msg" role="status"></p>
+<button id="share" hidden>انسخ لينك الدعوة</button>
+<section id="game" hidden>
+  <main>
+  <p id="score"></p>
+  <div class="hands"><div><span id="me">❔</span><small>إنت</small></div><div><span id="them">❔</span><small>الطرف التاني</small></div></div>
+  <div class="row"><button class="pick" aria-label="طوبة">✊</button><button class="pick" aria-label="ورقة">✋</button><button class="pick" aria-label="مقص">✌️</button></div>
+  </main>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), H=['✊','✋','✌️'], picks=[...document.querySelectorAll('.pick')];
+let peer,conn,host,mine=null,theirs=null,win=0,lose=0;
+const say=t=>$('msg').textContent=t;
+const busy=v=>$('create').disabled=$('join').disabled=v;
+const score=()=>$('score').textContent=`إنت ${win}، الطرف التاني ${lose}`;
+function fail(t){say(t);busy(false);$('lobby').hidden=false;$('game').hidden=true;$('share').hidden=true;peer&&peer.destroy();conn=null}
+function reset(){mine=theirs=null;$('me').textContent=$('them').textContent='❔';picks.forEach(b=>{b.disabled=false;b.classList.remove('on')});say('اختار')}
+function start(c){
+  conn=c;
+  c.on('open',()=>{$('lobby').hidden=true;$('share').hidden=true;$('game').hidden=false;win=lose=0;score();reset()});
+  c.on('data',d=>{
+    if(d.t==='pick'&&host){theirs=d.v;if(mine===null)say('الطرف التاني اختار، دورك');else reveal()}
+    if(d.t==='result'&&!host)show(d.guest,d.host);
+  });
+  c.on('close',()=>fail('الطرف التاني خرج. اعملوا أوضة جديدة.'));
+}
+function reveal(){conn.send({t:'result',host:mine,guest:theirs});show(mine,theirs)}
+function show(a,b){
+  $('me').textContent=H[a];$('them').textContent=H[b];
+  const r=(a-b+3)%3; if(r===1)win++; if(r===2)lose++;
+  score();say(r===0?'تعادل':r===1?'كسبت 🎉':'خسرت 😅');
+  setTimeout(()=>conn&&reset(),2500);
+}
+picks.forEach((b,i)=>b.onclick=()=>{
+  mine=i;picks.forEach(x=>x.disabled=true);b.classList.add('on');$('me').textContent=H[i];say('مستنيين الطرف التاني…');
+  if(!host)conn.send({t:'pick',v:i}); else if(theirs!==null)reveal();
+});
+$('create').onclick=()=>{
+  if(!window.Peer)return say('النت مش محمّل، حدّث الصفحة');
+  host=true;busy(true);say('ثانية…');
+  const code=Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'X');
+  peer=new Peer('toba-waraa-'+code);
+  peer.on('open',()=>{say('كود الأوضة: '+code+'، مستنيين حد يدخل');$('share').hidden=false;
+    $('share').onclick=()=>{const u=location.href.split('#')[0]+'#'+code;navigator.clipboard.writeText(u).then(()=>say('اتنسخ. كود الأوضة: '+code),()=>say(u))}});
+  peer.on('connection',c=>{if(conn)return c.on('open',()=>c.close());start(c)});
+  peer.on('error',()=>fail('الاتصال وقع. جرّب تاني.'));
+};
+$('join').onclick=()=>{
+  const code=$('code').value.trim().toUpperCase();
+  if(code.length!==4)return say('اكتب الكود من ٤ حروف');
+  if(!window.Peer)return say('النت مش محمّل، حدّث الصفحة');
+  host=false;busy(true);say('بندخل…');
+  peer=new Peer();
+  peer.on('open',()=>start(peer.connect('toba-waraa-'+code,{reliable:true})));
+  peer.on('error',()=>fail('مش لاقيين الأوضة. اتأكد من الكود.'));
+};
+if(location.hash.length===5){$('code').value=location.hash.slice(1);say('دوس «ادخل الأوضة»')}
+</script>
+</body>
+</html>
