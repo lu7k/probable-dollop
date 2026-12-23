@@ -86,6 +86,21 @@ input::placeholder{color:#ffffff30}
 #roomcode{font:700 64px Oswald,'Arial Narrow',sans-serif;letter-spacing:16px;padding:10px 0 10px 16px;text-align:center;border:1px solid var(--line);border-bottom:2px solid var(--red);user-select:all;-webkit-user-select:all}
 #rs{min-height:3.2em;margin:10px 0;text-align:center;font-size:13px;line-height:1.6;color:#c9c4be}
 #retry[hidden]{display:none}
+#chatbtn{position:fixed;right:12px;top:calc(118px + env(safe-area-inset-top,0px));z-index:12;font:500 11px Inter,sans-serif;letter-spacing:3px;padding:10px 12px;background:#0c0c0ed9;border:1px solid var(--line)}
+#chatbtn.new{border-color:var(--red);box-shadow:0 0 14px var(--red)}
+#chatbtn[hidden],#chat[hidden]{display:none}
+#chat,#pop{position:fixed;left:12px;right:12px;top:calc(164px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;z-index:12}
+#chat{padding:10px;background:#0c0c0ef2;border:1px solid var(--line);border-top:2px solid var(--red)}
+#log{max-height:22vh;overflow:auto;display:flex;flex-direction:column;gap:5px}
+#pop{right:110px;top:calc(118px + env(safe-area-inset-top,0px));margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none}
+#log p,#pop p{padding:7px 11px;border-radius:12px;background:#222226;font-size:15px;line-height:1.35;overflow-wrap:anywhere;max-width:85%;align-self:flex-start}
+#pop p{max-width:100%}
+#log p.me{align-self:flex-end;background:var(--red);color:#fff}
+#quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#quick button{font:500 14px Inter,sans-serif;letter-spacing:0;text-transform:none;padding:8px 11px;border:1px solid var(--line);border-radius:99px;touch-action:manipulation}
+#cf{display:flex;gap:6px}
+#ci{flex:1;min-width:0;width:auto;margin:0;padding:10px;font:400 16px Inter,sans-serif;letter-spacing:0;text-transform:none;text-align:start}
+#cs{font:500 12px Inter,sans-serif;letter-spacing:2px;padding:0 14px;background:var(--red)}
 </style>
 </head>
 <body>
@@ -102,7 +117,7 @@ input::placeholder{color:#ffffff30}
   <div class="s" id="end"><button id="again">Play again</button><button data-go="menu">Menu</button></div>
  </div>
 </div>
-<div id="fps" hidden></div><div id="panel" hidden><div class="box"><h2>Settings</h2><h3>Sound</h3><label>Master volume<input type="range" id="s-vol" min="0" max="100"></label><label>Effects<input type="range" id="s-sfx" min="0" max="100"></label><label>Ambience<input type="range" id="s-amb" min="0" max="100"></label><button id="s-test">Test sound</button><h3>Vibration</h3><label>Vibration<input type="checkbox" id="s-vib"></label><label>Strength<select id="s-vibS"><option value="0">Light</option><option value="1">Medium</option><option value="2">Strong</option></select></label><button id="s-testv">Test vibration</button><p id="vibnote"></p><h3>Graphics</h3><label>Quality<select id="s-q"><option value="auto">Auto</option><option value="low">Low (fastest)</option><option value="med">Medium</option><option value="high">High</option></select></label><label>Shadows<input type="checkbox" id="s-shadows"></label><label>Brightness<input type="range" id="s-bright" min="60" max="160"></label><label>Screen shake<input type="checkbox" id="s-shake"></label><label>Flashes and blackouts<input type="checkbox" id="s-flash"></label><label>Show FPS<input type="checkbox" id="s-fps"></label><button id="s-reset">Reset to default</button><button id="s-close">Done</button></div></div>
+<button id="chatbtn" aria-label="Chat" hidden>Chat</button><div id="pop"></div><div id="chat" hidden><div id="log" aria-live="polite"></div><div id="quick"><button type="button">😂</button><button type="button">👀</button><button type="button">❤️</button><button type="button">GG</button><button type="button">Ouch</button><button type="button">Hurry up!</button></div><form id="cf"><input id="ci" maxlength="120" placeholder="Message" autocomplete="off" enterkeyhint="send" dir="auto"><button id="cs">Send</button></form></div><div id="fps" hidden></div><div id="panel" hidden><div class="box"><h2>Settings</h2><h3>Sound</h3><label>Master volume<input type="range" id="s-vol" min="0" max="100"></label><label>Effects<input type="range" id="s-sfx" min="0" max="100"></label><label>Ambience<input type="range" id="s-amb" min="0" max="100"></label><button id="s-test">Test sound</button><h3>Vibration</h3><label>Vibration<input type="checkbox" id="s-vib"></label><label>Strength<select id="s-vibS"><option value="0">Light</option><option value="1">Medium</option><option value="2">Strong</option></select></label><button id="s-testv">Test vibration</button><p id="vibnote"></p><h3>Graphics</h3><label>Quality<select id="s-q"><option value="auto">Auto</option><option value="low">Low (fastest)</option><option value="med">Medium</option><option value="high">High</option></select></label><label>Shadows<input type="checkbox" id="s-shadows"></label><label>Brightness<input type="range" id="s-bright" min="60" max="160"></label><label>Screen shake<input type="checkbox" id="s-shake"></label><label>Flashes and blackouts<input type="checkbox" id="s-flash"></label><label>Show FPS<input type="checkbox" id="s-fps"></label><button id="s-reset">Reset to default</button><button id="s-close">Done</button></div></div>
 <script>
 function showErr(m){let d=document.getElementById('err');if(!d){d=document.createElement('pre');d.id='err';d.style.cssText='position:fixed;left:8px;right:8px;top:38%;max-height:30%;overflow:auto;z-index:50;color:#f99;background:#000d;font:12px monospace;white-space:pre-wrap;padding:8px;direction:ltr';document.body.appendChild(d)}d.textContent+=m+'\n'}
 addEventListener('error',e=>{const t=e.target;if(t&&t.tagName){if(t.tagName==='SCRIPT')showErr('Could not load: '+t.src)}else showErr(e.message+' (line '+e.lineno+')')},true);
@@ -194,6 +209,18 @@ return{
    const h=mj((t-.8)/.6);v[11]+=.01*h*sin(t*1.9+seed);v[9]+=.018*h*sin(t*1.3+seed)}
   return v},
  rest:relax}})();
+// حركة الوحش: كل شيء يتحرك بتدرج، بدون قفزات
+const Thing=(()=>{
+ const mj=x=>x<=0?0:x>=1?1:x*x*x*(10-15*x+6*x*x), G=[[0,0,0],[.26,0,0],[0,.4,0],[.1,-.36,.08],[0,0,.32],[0,0,-.28]];
+ let z=0,lean=0,g=[0,0,0],from=[0,0,0],to=[0,0,0],gs=0,next=4,lunge=-9,last=0;
+ return(t,dt,dread,scare,dark)=>{
+  if(scare>last+.2){if(scare>.8)lunge=t;else{from=g.slice();to=[.14,0,Math.random()<.5?-.3:.3];gs=t;next=t+3}}last=scare;
+  if(t>next){from=g.slice();to=G[Math.random()*G.length|0];gs=t;next=t+3+Math.random()*4}
+  const k=mj((t-gs)/1.4);g=from.map((v,i)=>v+(to[i]-v)*k);
+  const a=1-Math.exp(-dt*1.6);z+=(dread*.4+(dark?.3:0)-z)*a;lean+=(dread*.24+(dark?.08:0)-lean)*a;
+  const u=t-lunge,L=u<0?0:u<.3?mj(u/.3):u<.9?1:1-mj((u-.9)/1.2), s=Math.sin(t*1.5);
+  return{z:-6.2+z,x:Math.sin(t*.25)*.1,y:s*.035,lean:lean+s*.012,head:[g[0]+s*.02,g[1]+Math.sin(t*.43)*.05,g[2]],L,blink:t%5.3<.14?.1:1,breathe:1+s*.01};
+ }})();
 function scene3d(){
  const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
  const S=new THREE.Scene(), cam=new THREE.PerspectiveCamera(58,1,.1,60);
@@ -229,13 +256,13 @@ function scene3d(){
  // الشيء اللي قاعد قبالك
  const it=new THREE.Group();S.add(it);const cloth=std({color:0x0d090a,roughness:1,side:THREE.DoubleSide});
  put(new THREE.LatheGeometry([[2,-4],[1.5,-1],[1.35,.4],[.9,1.1],[.3,1.5]].map(p=>new THREE.Vector2(p[0],p[1])),28),cloth,0,0,0,it);
- const head=new THREE.Group();head.position.set(0,2,.35);it.add(head);
+ const pupils=[];const head=new THREE.Group();head.position.set(0,2,.35);it.add(head);
  put(new THREE.SphereGeometry(.85,28,20,0,Math.PI*2,0,2.3),cloth,0,.08,-.15,head).rotation.x=-1.1;
  put(Ball(.55),std({color:0xa8a290,roughness:.55}),0,0,0,head).scale.set(.85,1.2,.8);
- [-.19,.19].forEach(x=>{put(Ball(.15),black,x,.12,.38,head).scale.set(1,1.2,.6);put(Ball(.035),new THREE.MeshBasicMaterial({color:0xff2010,fog:false}),x,.12,.49,head)});
+ [-.19,.19].forEach(x=>{put(Ball(.15),black,x,.12,.38,head).scale.set(1,1.2,.6);pupils.push(put(Ball(.035),new THREE.MeshBasicMaterial({color:0xff2010,fog:false}),x,.12,.49,head))});
  put(Ball(.25),black,0,-.33,.33,head).scale.set(1.25,.55,.5);
  for(let i=0;i<9;i++){const a=(i-4)*.065;[-.24,-.43].forEach((y,k)=>put(new THREE.ConeGeometry(.025,.12,6),bone,a,y+a*a*(k?-.6:.9),.48-a*a*.8,head).rotation.z=k?0:Math.PI)}
- let next=7000,dark=0;
+ let next=7000,dark=0,pt=0;
  const room=(t,ms)=>{
   glow.intensity=.75+Math.sin(t*9)*.05+Math.sin(t*23)*.03;
   if(ms>next){next=ms+rnd(8000,15000);dark=CFG.flash?ms+650:0;SFX.growl();tone(1400,.25,.5,'triangle',.05)}
@@ -245,8 +272,10 @@ function scene3d(){
   lamp.intensity+=((out?.05:1.55*fl)-lamp.intensity)*.35;
   flames.forEach((c,i)=>{c.f.scale.y=2.2+Math.sin(t*11+i*4)*.22+Math.sin(t*17+i)*.14});
   chains.forEach((g,i)=>g.rotation.z=Math.sin(t*.7+i*2)*.06);
-  it.position.set(Math.sin(t*.25)*.12,Math.sin(t*1.1)*.05,-6.2+dread*1.5+scare*9+(out?1.6:0));
-  head.rotation.set(scare*.2,Math.sin(t*.4)*.18,Math.sin(t*.23)*.22+Math.max(0,Math.sin(t*.37))**24*.35);
+  const q=Thing(t,Math.min(.05,t-pt)||0,dread,scare,out);pt=t;
+  it.position.set(q.x,q.y,q.z);it.rotation.x=q.lean;it.scale.y=q.breathe;
+  head.position.set(0,2+q.L*.7,.35+q.L*8.2);head.scale.setScalar(1+q.L*.35);head.rotation.set(q.head[0],q.head[1],q.head[2]);
+  pupils.forEach(p=>p.scale.y=q.blink);
  };
  const bin=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)), pos=Float32Array.from(new Int16Array(bin(HD.p).buffer),v=>v/8000);
  const cols=bin(HD.c), idx=new Uint16Array(bin(HD.i).buffer), nl=bin(HD.nl), uv=new Float32Array(HD.n*2);
@@ -285,7 +314,7 @@ function scene3d(){
  applyGfx=()=>{const auto=CFG.q==='auto', q=auto?(weak?'med':'high'):CFG.q;
   ratio=q==='low'?.7:q==='med'?1:Math.min(devicePixelRatio,auto?1.5:2);lamp.castShadow=CFG.shadows&&q!=='low'&&!(auto&&weak);sparks.visible=q!=='low';
   R.toneMappingExposure=1.15*CFG.bright/100;R.setPixelRatio(ratio);R.setSize(innerWidth,innerHeight);acc=cnt=0};applyGfx();
- const size=()=>{const w=innerWidth,H=innerHeight;R.setSize(w,H);cam.aspect=w/H;cam.setViewOffset(w,H,0,H*.07,w,H)};
+ const size=()=>{if(document.activeElement&&document.activeElement===$('ci'))return;const w=innerWidth,H=innerHeight;R.setSize(w,H);cam.aspect=w/H;cam.setViewOffset(w,H,0,H*.07,w,H)};
  addEventListener('resize',size);size();
  let last=0;R.setAnimationLoop(ms=>{
   const t=ms/1000, dt=Math.min(3,(ms-(last||ms))/16.7)||1, sh=rolling;last=ms;
@@ -314,8 +343,8 @@ setTimeout(()=>{try{scene3d()}catch(e){say('3D does not work on this device.');s
 // ---- jeu ----
 let peer,conn,host,solo,level=0,mine,theirs,me,him,round=0,hist=[];
 const hud=()=>$('score').innerHTML=[['You',me],['It',him]].map(([n,v])=>`<div class="hp${v===1?' last':''}"><span>${n}</span><b>${[0,1,2,3,4].map(i=>`<i class="${i<v?'':'off'}"></i>`).join('')}</b></div>`).join('');
-addEventListener('keydown',e=>{const b=P[e.key-1];if(b&&!b.disabled&&$('game').classList.contains('on'))b.click()});
-function newMatch(){round++;rolling=false;shakeT=0;theirs=null;$('fx').className='';me=him=5;dread=0;hist=[];go('game');hud();next()}
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const b=P[e.key-1];if(b&&!b.disabled&&$('game').classList.contains('on'))b.click()});
+function newMatch(){round++;iw=tw=false;againUI();rolling=false;shakeT=0;theirs=null;$('fx').className='';me=him=5;dread=0;hist=[];go('game');hud();next()}
 function next(){mine=null;pose=[-1,-1];P.forEach(b=>{b.disabled=false;b.classList.remove('sel')});say('Choose… quickly.')}
 function bot(){
  if(Math.random()>=level||hist.length<2)return Math.random()*3|0;
@@ -335,7 +364,7 @@ function show(a,b){
   setTimeout(()=>{
    if(id!==round)return;
    if(me&&him)return next();
-   pose=[-1,-1];go('end');say(me?'You are free… for tonight.':'You stay here. Forever.');
+   pose=[-1,-1];againUI();go('end');say(me?'You are free… for tonight.':'You stay here. Forever.');
    if(!me){scare=1;SFX.scream();buzz([200,80,400])}else SFX.bell();
   },2400);
  },1500);
@@ -348,6 +377,19 @@ P.forEach((btn,i)=>btn.onclick=()=>{
  say('Waiting for the other one…');
  if(!host)conn.send({t:'p',v:i});else if(theirs!==null)reveal();
 });
+// ---- chat ----
+let iw=false, tw=false;
+const againUI=()=>{const n=iw+tw;$('again').textContent=!solo&&n?`Play again ${n}/2`:'Play again';$('again').disabled=!solo&&iw};
+const msgEl=(who,text)=>{const p=document.createElement('p');p.className=who;p.dir='auto';p.textContent=text;return p};
+function addChat(who,text){const L=$('log');L.appendChild(msgEl(who,text));while(L.children.length>30)L.firstChild.remove();L.scrollTop=L.scrollHeight}
+function sendChat(text){text=text.trim().slice(0,120);if(!text||!conn||!conn.open)return false;conn.send({t:'chat',m:text});addChat('me',text);return true}
+function gotChat(text){addChat('them',text);tone(880,.08,0,'sine',.2,1200);buzz(15);
+ if($('chat').hidden){const p=msgEl('them',text);$('pop').appendChild(p);setTimeout(()=>p.remove(),4500);$('chatbtn').classList.add('new')}}
+function chatOn(on){$('chatbtn').hidden=!on;if(!on){$('chat').hidden=true;$('log').textContent='';$('pop').textContent=''}}
+$('chatbtn').onclick=()=>{const c=$('chat');c.hidden=!c.hidden;$('chatbtn').classList.remove('new');$('pop').textContent='';$('log').scrollTop=$('log').scrollHeight};
+$('cf').onsubmit=e=>{e.preventDefault();if(sendChat($('ci').value))$('ci').value=''};
+$('cs').onpointerdown=e=>e.preventDefault();
+document.querySelectorAll('#quick button').forEach(b=>b.onclick=()=>sendChat(b.textContent));
 // ---- rooms ----
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', PRE='cave-pfc-';
 let timers=[], seen=0, room='';
@@ -355,25 +397,26 @@ const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const clearNet=()=>{timers.forEach(clearTimeout);timers=[]};
 const status=t=>{$('rs').textContent=t};
 const newCode=()=>Array.from({length:4},()=>ABC[Math.random()*ABC.length|0]).join('');
-function leave(){round++;rolling=false;shakeT=0;theirs=null;clearNet();$('fx').className='';const p=peer,c=conn;peer=conn=null;
+function leave(){round++;iw=tw=false;chatOn(false);rolling=false;shakeT=0;theirs=null;clearNet();$('fx').className='';const p=peer,c=conn;peer=conn=null;
  if(c&&c.open)try{c.send({t:'bye'})}catch(e){}
  if(p)setTimeout(()=>p.destroy(),c?200:0);pose=[-1,-1];dread=0;$('score').textContent='';$('create').disabled=$('join').disabled=false}
 function fail(t){leave();go('lobby');say(t)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go==='menu'){leave();say('Nobody leaves without playing.')}go(b.dataset.go)});
 document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{solo=true;level=+b.dataset.lv;newMatch()});
-$('again').onclick=()=>{if(!solo){if(!conn)return;conn.send({t:'again'})}newMatch()};
+$('again').onclick=()=>{if(solo)return newMatch();if(!conn||iw)return;iw=true;conn.send({t:'again'});if(tw)newMatch();else{againUI();say('Waiting for the other one…')}};
 function beat(c){if(conn!==c)return;if(c.open){c.send({t:'ping'});if(!document.hidden&&Date.now()-seen>30000)return fail('Connection lost.')}later(()=>beat(c),3000)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;seen=Date.now();if(peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()});
 function link(c){
  conn=c;solo=false;
  const drop=t=>{if(conn!==c)return;if(host&&!c.up){conn=null;status('A friend tried to join but could not connect. Still waiting…')}else fail(t)};
  later(()=>{if(!c.up)drop('Could not connect to the other phone. Try another network.')},15000);
- c.on('open',()=>{if(conn!==c)return;c.up=true;clearNet();seen=Date.now();beat(c);newMatch()});
+ c.on('open',()=>{if(conn!==c)return;c.up=true;clearNet();seen=Date.now();beat(c);chatOn(true);newMatch()});
  c.on('data',d=>{if(conn!==c)return;seen=Date.now();
   if(d.t==='bye')return fail('The other one left.');
   if(d.t==='p'&&host){theirs=d.v;if(mine===null)say('They chose. They are waiting.');else reveal()}
   if(d.t==='r'&&!host)show(d.g,d.h);
-  if(d.t==='again')newMatch();
+  if(d.t==='again'){tw=true;if(iw)newMatch();else{againUI();if($('end').classList.contains('on'))say('They want a rematch.')}}
+  if(d.t==='chat')gotChat(String(d.m).slice(0,120));
  });
  c.on('close',()=>drop('The other one vanished…'));
  c.on('error',()=>drop('Connection error.'));
